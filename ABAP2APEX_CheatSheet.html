@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABAP → APEX Master Cheat Sheet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #0176D3;
+            --secondary-color: #1589EE;
+            --success-color: #2E844A;
+            --warning-color: #FFB75D;
+            --danger-color: #C23934;
+            --dark-bg: #16325C;
+            --light-bg: #F3F2F2;
+            --code-bg: #1E1E1E;
+            --text-primary: #16325C;
+            --text-secondary: #706E6B;
+            --border-color: #DDDBDA;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--light-bg);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .nav-sticky {
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 100;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .nav-links a {
+            padding: 8px 16px;
+            background: var(--light-bg);
+            color: var(--primary-color);
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-links a:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .search-box {
+            margin: 20px auto;
+            max-width: 500px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1em;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .section {
+            background: white;
+            margin-bottom: 30px;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            scroll-margin-top: 100px;
+        }
+
+        .section h2 {
+            color: var(--primary-color);
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .section h3 {
+            color: var(--secondary-color);
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+
+        .comparison-table th {
+            background: var(--dark-bg);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+        }
+
+        .comparison-table td {
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: var(--light-bg);
+        }
+
+        .comparison-table tr:hover {
+            background: #E8F4FD;
+        }
+
+        .abap-code {
+            font-family: 'Courier New', monospace;
+            background: #FFF4E6;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #8B4513;
+            font-weight: 600;
+        }
+
+        .apex-code {
+            font-family: 'Courier New', monospace;
+            background: #E8F5E9;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #2E7D32;
+            font-weight: 600;
+        }
+
+        .code-block {
+            background: var(--code-bg);
+            color: #D4D4D4;
+            padding: 20px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .code-block pre {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .code-block .lang {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            background: rgba(255,255,255,0.1);
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            color: #999;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 5px;
+            right: 80px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: background 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: var(--secondary-color);
+        }
+
+        .golden-rules {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+            color: #1a1a1a;
+        }
+
+        .golden-rules h3 {
+            color: #1a1a1a;
+            margin-top: 0;
+        }
+
+        .golden-rules ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .golden-rules li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .golden-rules li:last-child {
+            border-bottom: none;
+        }
+
+        .golden-rules .rule-num {
+            display: inline-block;
+            background: #1a1a1a;
+            color: #FFD700;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .pattern-card {
+            background: #F8F9FA;
+            border-left: 4px solid var(--primary-color);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .pattern-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .badge-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .badge-warning {
+            background: var(--warning-color);
+            color: #1a1a1a;
+        }
+
+        .badge-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .tip-box {
+            background: #E3F2FD;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .tip-box strong {
+            color: #1976D2;
+        }
+
+        .warning-box {
+            background: #FFF3E0;
+            border-left: 4px solid #FF9800;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box strong {
+            color: #F57C00;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: var(--dark-bg);
+            color: white;
+            margin-top: 50px;
+        }
+
+        @media print {
+            .nav-sticky, .search-box, .copy-btn {
+                display: none;
+            }
+            .section {
+                page-break-inside: avoid;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+            .comparison-table {
+                font-size: 0.85em;
+            }
+            .comparison-table th,
+            .comparison-table td {
+                padding: 8px;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🚀 ABAP → APEX Master Cheat Sheet</h1>
+        <p>Complete syntax guide for ABAP developers transitioning to Apex</p>
+    </header>
+
+    <div class="container">
+        <div class="nav-sticky">
+            <div class="nav-links">
+                <a href="#data-declaration">Data Declaration</a>
+                <a href="#database">Database Operations</a>
+                <a href="#loops">Loops</a>
+                <a href="#tables">Internal Tables</a>
+                <a href="#conditionals">Conditionals</a>
+                <a href="#strings">Strings</a>
+                <a href="#messages">Messages</a>
+                <a href="#exceptions">Exceptions</a>
+                <a href="#patterns">Code Patterns</a>
+                <a href="#rules">Golden Rules</a>
+            </div>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Search cheat sheet...">
+        </div>
+
+        <!-- 1. DATA DECLARATION -->
+        <section id="data-declaration" class="section">
+            <h2>1. Data Declaration</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">ABAP Code</th>
+                        <th style="width: 35%;">Apex Equivalent</th>
+                        <th style="width: 30%;">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="abap-code">DATA: lt_table TYPE TABLE OF kna1.</span></td>
+                        <td><span class="apex-code">List&lt;Account&gt; accList = new List&lt;Account&gt;();</span></td>
+                        <td>Always use List for bulk operations</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">DATA: ls_struc TYPE kna1.</span></td>
+                        <td><span class="apex-code">Account acc = new Account();</span></td>
+                        <td>Single sObject instance</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">DATA: lv_var TYPE i VALUE 0.</span></td>
+                        <td><span class="apex-code">Integer i = 0;</span> or <span class="apex-code">Decimal d = 0;</span></td>
+                        <td>Use Integer, String, Boolean, Id, Date, Datetime</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">DATA: lv_text TYPE string.</span></td>
+                        <td><span class="apex-code">String text;</span></td>
+                        <td>String is a primitive type</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">DATA: lv_flag TYPE abap_bool.</span></td>
+                        <td><span class="apex-code">Boolean flag;</span></td>
+                        <td>Boolean can be true, false, or null</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">DATA: lv_date TYPE d.</span></td>
+                        <td><span class="apex-code">Date today = Date.today();</span></td>
+                        <td>Use Date.today() or Datetime.now()</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 2. DATABASE OPERATIONS -->
+        <section id="database" class="section">
+            <h2>2. Database Operations</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">ABAP Code</th>
+                        <th style="width: 35%;">Apex Equivalent</th>
+                        <th style="width: 30%;">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="abap-code">SELECT * FROM kna1 INTO TABLE lt_table.</span></td>
+                        <td><span class="apex-code">List&lt;Account&gt; accList = [SELECT Id, Name FROM Account];</span></td>
+                        <td>SOQL always in [ ] – bulk by default</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">SELECT SINGLE * FROM kna1 INTO ls_struc WHERE kunnr = '1000'.</span></td>
+                        <td><span class="apex-code">Account acc = [SELECT Id, Name FROM Account WHERE AccountNumber = '1000' LIMIT 1];</span></td>
+                        <td>Use LIMIT 1 for single record</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">INSERT kna1 FROM TABLE lt_table.</span></td>
+                        <td><span class="apex-code">insert accList;</span></td>
+                        <td><span class="badge badge-danger">DML outside loops!</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">UPDATE kna1 FROM TABLE lt_table.</span></td>
+                        <td><span class="apex-code">update accList;</span></td>
+                        <td>Bulk update</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">DELETE kna1 FROM TABLE lt_table.</span></td>
+                        <td><span class="apex-code">delete accList;</span></td>
+                        <td>Bulk delete</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">MODIFY kna1 FROM ls_struc.</span></td>
+                        <td><span class="apex-code">update acc;</span></td>
+                        <td>Single record update</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 3. LOOP PROCESSING -->
+        <section id="loops" class="section">
+            <h2>3. Loop Processing</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">ABAP Code</th>
+                        <th style="width: 35%;">Apex Equivalent</th>
+                        <th style="width: 30%;">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="abap-code">LOOP AT lt_table INTO ls_work.<br>...<br>ENDLOOP.</span></td>
+                        <td><span class="apex-code">for (Account acc : accList) {<br>&nbsp;&nbsp;...<br>}</span></td>
+                        <td>Never loop with index unless needed</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">LOOP AT lt_table INTO ls_work WHERE field = 'X'.<br>...<br>ENDLOOP.</span></td>
+                        <td><span class="apex-code">for (Account acc : accList) {<br>&nbsp;&nbsp;if (acc.Type == 'Customer') {<br>&nbsp;&nbsp;&nbsp;&nbsp;...<br>&nbsp;&nbsp;}<br>}</span></td>
+                        <td>Filter in SOQL when possible, otherwise use if</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">APPEND ls_line TO lt_table.</span></td>
+                        <td><span class="apex-code">accList.add(new Account(Name='Test'));</span></td>
+                        <td>Simple add to list</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 4. INTERNAL TABLE OPERATIONS -->
+        <section id="tables" class="section">
+            <h2>4. Internal Table Operations</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">ABAP Code</th>
+                        <th style="width: 35%;">Apex Equivalent</th>
+                        <th style="width: 30%;">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="abap-code">READ TABLE lt_table WITH KEY kunnr = '1000' INTO ls_work.</span></td>
+                        <td>
+                            <strong>Method 1 - Loop:</strong><br>
+                            <span class="apex-code">Account foundAcc;<br>for(Account acc : accList) {<br>&nbsp;&nbsp;if (acc.AccountNumber == '1000') {<br>&nbsp;&nbsp;&nbsp;&nbsp;foundAcc = acc; break;<br>&nbsp;&nbsp;}<br>}</span><br><br>
+                            <strong>Method 2 - Map (BETTER!):</strong><br>
+                            <span class="apex-code">Map&lt;String, Account&gt; accMap = new Map&lt;String, Account&gt;();<br>for(Account acc : accList) {<br>&nbsp;&nbsp;accMap.put(acc.AccountNumber, acc);<br>}<br>Account foundAcc = accMap.get('1000');</span>
+                        </td>
+                        <td><span class="badge badge-success">Maps = internal tables with key (most important!)</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">SORT lt_table BY kunnr.</span></td>
+                        <td><span class="apex-code">accList.sort();</span></td>
+                        <td>Requires comparator for sObjects; better to use SOQL ORDER BY</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">DELETE lt_table WHERE flag = 'X'.</span></td>
+                        <td><span class="apex-code">List&lt;Account&gt; filteredList = new List&lt;Account&gt;();<br>for(Account acc : accList) {<br>&nbsp;&nbsp;if (acc.Active__c != false) {<br>&nbsp;&nbsp;&nbsp;&nbsp;filteredList.add(acc);<br>&nbsp;&nbsp;}<br>}</span></td>
+                        <td>Create new filtered list</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">CLEAR ls_struc.</span></td>
+                        <td><span class="apex-code">acc = new Account();</span> or just reassign</td>
+                        <td>No real "CLEAR", just reinitialize</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">REFRESH lt_table.</span></td>
+                        <td><span class="apex-code">accList.clear();</span></td>
+                        <td>Clears the list</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">DESCRIBE TABLE lt_table LINES lv_lines.</span></td>
+                        <td><span class="apex-code">Integer size = accList.size();</span></td>
+                        <td>Get number of records</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 5. CONDITIONAL LOGIC -->
+        <section id="conditionals" class="section">
+            <h2>5. Conditional Logic</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">ABAP Code</th>
+                        <th style="width: 35%;">Apex Equivalent</th>
+                        <th style="width: 30%;">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="abap-code">IF sy-subrc = 0.<br>...<br>ENDIF.</span></td>
+                        <td><span class="apex-code">if (acc != null)</span> or <span class="apex-code">if (!accList.isEmpty())</span></td>
+                        <td>Check null or empty list</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">IF lv_flag = abap_true.<br>...<br>ELSEIF lv_value > 10.<br>...<br>ELSE.<br>...<br>ENDIF.</span></td>
+                        <td><span class="apex-code">if (flag == true) {<br>&nbsp;&nbsp;...<br>} else if (value > 10) {<br>&nbsp;&nbsp;...<br>} else {<br>&nbsp;&nbsp;...<br>}</span></td>
+                        <td>Use braces {} always</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">CASE lv_type.<br>&nbsp;&nbsp;WHEN 'CUST'.<br>&nbsp;&nbsp;&nbsp;&nbsp;...<br>&nbsp;&nbsp;WHEN OTHERS.<br>ENDCASE.</span></td>
+                        <td><span class="apex-code">switch on acc.Type {<br>&nbsp;&nbsp;when 'Customer' {<br>&nbsp;&nbsp;&nbsp;&nbsp;...<br>&nbsp;&nbsp;}<br>&nbsp;&nbsp;when else {<br>&nbsp;&nbsp;&nbsp;&nbsp;...<br>&nbsp;&nbsp;}<br>}</span></td>
+                        <td>when else = default case</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 6. STRING OPERATIONS -->
+        <section id="strings" class="section">
+            <h2>6. String Operations</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">ABAP Code</th>
+                        <th style="width: 35%;">Apex Equivalent</th>
+                        <th style="width: 30%;">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="abap-code">CONCATENATE lv_a lv_b INTO lv_result.</span></td>
+                        <td><span class="apex-code">String result = part1 + part2;</span></td>
+                        <td>Use + operator</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">lv_length = STRLEN( lv_text ).</span></td>
+                        <td><span class="apex-code">Integer length = text.length();</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">SPLIT lv_text AT ',' INTO TABLE lt_parts.</span></td>
+                        <td><span class="apex-code">List&lt;String&gt; parts = text.split(',');</span></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">FIND 'ABC' IN lv_text.</span></td>
+                        <td><span class="apex-code">Boolean found = text.contains('ABC');</span></td>
+                        <td>Returns true/false</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">REPLACE 'OLD' IN lv_text WITH 'NEW'.</span></td>
+                        <td><span class="apex-code">String newText = text.replace('OLD', 'NEW');</span></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 7. MESSAGE HANDLING -->
+        <section id="messages" class="section">
+            <h2>7. Message Handling & Debugging</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">ABAP Code</th>
+                        <th style="width: 35%;">Apex Equivalent</th>
+                        <th style="width: 30%;">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="abap-code">WRITE: / lv_text.</span></td>
+                        <td><span class="apex-code">System.debug('Value: ' + myVar);</span></td>
+                        <td>Use System.debug in triggers/classes</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">MESSAGE 'Hello' TYPE 'I'.</span></td>
+                        <td><span class="apex-code">System.debug('Hello');</span></td>
+                        <td>For VF: ApexPages.addMessage()</td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">MESSAGE e001(zmm).</span></td>
+                        <td><span class="apex-code">throw new MyException('Error message');</span> or use Custom Labels</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><span class="abap-code">CALL FUNCTION 'BAPI_CUSTOMER_CREATE'.</span></td>
+                        <td><span class="apex-code">Call Apex class method</span> or <span class="apex-code">@AuraEnabled method</span></td>
+                        <td>Think classes, not function modules</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 8. EXCEPTION HANDLING -->
+        <section id="exceptions" class="section">
+            <h2>8. Exception Handling</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">ABAP Code</th>
+                        <th style="width: 35%;">Apex Equivalent</th>
+                        <th style="width: 30%;">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="abap-code">TRY.<br>&nbsp;&nbsp;...<br>CATCH cx_root.<br>&nbsp;&nbsp;...<br>ENDTRY.</span></td>
+                        <td><span class="apex-code">try {<br>&nbsp;&nbsp;...<br>} catch (Exception e) {<br>&nbsp;&nbsp;...<br>}</span></td>
+                        <td>Always catch specific exceptions when possible</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 9. CODE PATTERNS -->
+        <section id="patterns" class="section">
+            <h2>9. Critical Code Patterns (Copy-Paste Templates)</h2>
+            
+            <div class="pattern-card">
+                <h4>Pattern 1: Bulk Query + Process</h4>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <span class="lang">APEX</span>
+                    <pre><code>// APEX 
+List&lt;Account&gt; accList = [SELECT Id, AccountNumber, Name FROM Account];
+for(Account acc : accList) {
+    System.debug(acc.AccountNumber + ' ' + acc.Name);
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="pattern-card">
+                <h4>Pattern 2: Filter + Update</h4>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <span class="lang">APEX</span>
+                    <pre><code>// APEX
+List&lt;Account&gt; accList = [SELECT Id, BillingCity, BillingState FROM Account];
+for(Account acc : accList) {
+    if (acc.BillingCity == 'London') {
+        acc.BillingState = 'UK';
+    }
+}
+update accList;</code></pre>
+                </div>
+            </div>
+
+            <div class="pattern-card">
+                <h4>Pattern 3: Find Record by Key (Use Map!) <span class="badge badge-success">BEST PRACTICE</span></h4>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <span class="lang">APEX</span>
+                    <pre><code>// APEX - THE CORRECT WAY
+List&lt;Account&gt; accList = [SELECT Id, AccountNumber FROM Account];
+Map&lt;String, Account&gt; accMap = new Map&lt;String, Account&gt;();
+for(Account acc : accList) {
+    accMap.put(acc.AccountNumber, acc);
+}
+Account foundAcc = accMap.get('100001');</code></pre>
+                </div>
+            </div>
+
+            <div class="pattern-card">
+                <h4>Template 1: Basic Query & Process</h4>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <span class="lang">APEX</span>
+                    <pre><code>List&lt;Account&gt; accList = [SELECT Id, Name, Type FROM Account WHERE Condition__c = true];
+for(Account acc : accList) {
+    acc.Description = 'Processed';
+}
+update accList;</code></pre>
+                </div>
+            </div>
+
+            <div class="pattern-card">
+                <h4>Template 2: Bulkify with Maps (Master This!) <span class="badge badge-success">ESSENTIAL</span></h4>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <span class="lang">APEX</span>
+                    <pre><code>List&lt;Contact&gt; conList = [SELECT Id, AccountId, Email FROM Contact];
+Set&lt;Id&gt; accountIds = new Set&lt;Id&gt;();
+for(Contact con : conList) {
+    accountIds.add(con.AccountId);
+}
+
+Map&lt;Id, Account&gt; accMap = new Map&lt;Id, Account&gt;([
+    SELECT Id, Name FROM Account WHERE Id IN :accountIds
+]);
+
+for(Contact con : conList) {
+    Account acc = accMap.get(con.AccountId);
+    if(acc != null) {
+        con.Description = 'Account: ' + acc.Name;
+    }
+}
+update conList;</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10. GOLDEN RULES -->
+        <section id="rules" class="section">
+            <h2>10. Golden Rules – Memorize These!</h2>
+            <div class="golden-rules">
+                <h3>🔥 The 3 Most Important Rules</h3>
+                <ul>
+                    <li>
+                        <span class="rule-num">1</span>
+                        <strong>Always use List&lt;Object&gt; for bulk operations</strong><br>
+                        Never process single records; bulkification prevents governor limits
+                    </li>
+                    <li>
+                        <span class="rule-num">2</span>
+                        <strong>Never put SOQL/DML inside loops</strong><br>
+                        #1 cause of governor limit exceptions; Query/Update outside loops
+                    </li>
+                    <li>
+                        <span class="rule-num">3</span>
+                        <strong>Use Maps for fast lookups</strong><br>
+                        READ TABLE equivalent; Map&lt;id, sObject&gt; is O(1) vs loop O(n)
+                    </li>
+                </ul>
+                <div class="tip-box" style="margin-top: 20px; background: rgba(255,255,255,0.3);">
+                    <strong>💡 Pro Tip:</strong> When in doubt, remember: "If you think you need a loop inside a loop, you probably need a Map."
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ Governor Limits to Remember:</strong>
+                <ul style="margin-top: 10px; padding-left: 20px;">
+                    <li>150 DML statements per transaction</li>
+                    <li>10,000 records per transaction</li>
+                    <li>100 SOQL queries per transaction</li>
+                    <li>CPU Time: 10 seconds (sync) / 60 seconds (async)</li>
+                    <li>Heap Size: 6 MB (sync) / 12 MB (async)</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- QUICK REFERENCE -->
+        <section class="section">
+            <h2>Quick One-Page Reference</h2>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <span class="lang">APEX</span>
+                <pre><code>// ABAP → APEX in 10 lines you use every day
+List&lt;Account&gt; accs = [SELECT Id, Name FROM Account WHERE Type = 'Customer'];  // SELECT
+Map&lt;Id, Account&gt; accMap = new Map&lt;Id, Account&gt;(accs);                        // WITH KEY
+
+for (Account a : accs) {                                                     // LOOP AT
+    if (a.AnnualRevenue > 1000000) {                                         // WHERE inside loop
+        a.Rating = 'Hot';
+    }
+}
+
+accs.add(new Account(Name='New Corp'));  // APPEND
+update accs;                                     // UPDATE FROM TABLE
+// Always bulk, never inside loop!</code></pre>
+            </div>
+            <div class="tip-box">
+                <strong>📝 Note:</strong> 95% of daily ABAP-to-Apex conversion is covered here. Once you internalize the <strong>List + Map + SOQL in [ ] + no DML in loops</strong> pattern, you'll code in Apex as fast as in ABAP!
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>ABAP → APEX Master Cheat Sheet | Keep this handy while coding!</p>
+        <p style="margin-top: 10px; opacity: 0.8;">Print this page and keep it visible on your desk until it becomes muscle memory! 🚀</p>
+    </footer>
+
+    <script>
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const sections = document.querySelectorAll('.section');
+            
+            sections.forEach(section => {
+                const text = section.textContent.toLowerCase();
+                if (text.includes(searchTerm) || searchTerm === '') {
+                    section.classList.remove('hidden');
+                } else {
+                    section.classList.add('hidden');
+                }
+            });
+        });
+
+        // Copy code functionality
+        function copyCode(button) {
+            const codeBlock = button.nextElementSibling.nextElementSibling;
+            const code = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.style.background = '#2E844A';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = '';
+                }, 2000);
+            });
+        }
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
