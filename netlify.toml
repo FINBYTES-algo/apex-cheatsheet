@@ -1,0 +1,8 @@
+[build]
+  publish = "."
+  
+[[redirects]]
+  from = "/*"
+  to = "/ABAP2APEX_CheatSheet.html"
+  status = 200
+
